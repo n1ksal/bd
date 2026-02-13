@@ -7,15 +7,22 @@ import (
 	"bd/pkg/db"
 )
 
+const TaskLimit = 50
+
 type TasksResp struct {
 	Tasks []*db.Task `json:"tasks"`
 }
 
 func tasksHandler(w http.ResponseWriter, r *http.Request) {
-	tasks, err := db.Tasks(50)
+	if r.Method != http.MethodGet {
+		writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "Method not allowed"})
+		return
+	}
+
+	tasks, err := db.Tasks(TaskLimit)
 	if err != nil {
 		log.Printf("tasksHandler: db.Tasks error: %v", err)
-		_ = writeJSON(w, map[string]string{"error": err.Error()})
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
 		return
 	}
 
@@ -24,5 +31,6 @@ func tasksHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	log.Printf("tasksHandler: returning %d tasks", len(tasks))
-	_ = writeJSON(w, TasksResp{Tasks: tasks})
+
+	writeJSON(w, http.StatusOK, TasksResp{Tasks: tasks})
 }

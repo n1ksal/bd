@@ -18,6 +18,7 @@ func main() {
 	if err := db.Init(dbFile); err != nil {
 		log.Fatal(err)
 	}
+	defer db.DB.Close()
 
 	api.Init()
 

@@ -99,6 +99,9 @@ func Tasks(limit int) ([]*Task, error) {
 		t.ID = strconv.FormatInt(id, 10)
 		res = append(res, &t)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
 	return res, nil
 }
 
